@@ -1,0 +1,65 @@
+import pandas as pd
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("Peliculas.csv")
+
+#Limpieza de datos
+cols_critica = ['IMDb', 'Rotten Tomatoes', 'filmaffinity']
+
+for col in cols_critica:
+    df[col] = df[col].astype(str).str.replace('/10', '').str.replace('%', '').str.strip()
+    df[col] = pd.to_numeric(df[col], errors='coerce')
+
+# Limpiar puntuación personal 
+df['Puntuacion Personal'] = pd.to_numeric(df['Puntuacion Personal'], errors='coerce')
+
+#Columna promedio de crítica
+df['Promedio Critica'] = df[cols_critica].mean(axis=1)
+
+#N/A
+df = df.dropna(subset=['Puntuacion Personal', 'Promedio Critica'])
+
+# Estadisticas numericas
+print("-"*50)
+print("ESTADISTICAS")
+print("-"*50)
+
+print("Puntuación Personal:")
+print(f"Media: {df['Puntuacion Personal'].mean():.2f}")
+print(f"Desviación estándar: {df['Puntuacion Personal'].std():.2f}")
+print(f"Mínimo: {df['Puntuacion Personal'].min():.2f}")
+print(f"Máximo: {df['Puntuacion Personal'].max():.2f}")
+
+print("\nPromedio de Crítica:")
+print(f"Media: {df['Promedio Critica'].mean():.2f}")
+print(f"Desviación estándar: {df['Promedio Critica'].std():.2f}")
+print(f"Mínimo: {df['Promedio Critica'].min():.2f}")
+print(f"Máximo: {df['Promedio Critica'].max():.2f}")
+
+#Histogramas
+sns.set(style="whitegrid", palette="pastel")
+
+plt.figure(figsize=(12,5))
+
+plt.subplot(1,2,1)
+sns.histplot(df['Puntuacion Personal'], bins=10, kde=True, color='blue')
+plt.title('Distribución - Puntuación Personal')
+plt.xlabel('Puntuación Personal')
+plt.ylabel('Frecuencia')
+
+plt.subplot(1,2,2)
+sns.histplot(df['Promedio Critica'], bins=10, kde=True, color='green')
+plt.title('Distribución - Promedio Crítica')
+plt.xlabel('Puntuación Crítica')
+plt.ylabel('Frecuencia')
+
+plt.tight_layout()
+plt.show()
+
+#Diagrama de caja y bigotes
+plt.figure(figsize=(8,6))
+sns.boxplot(data=df[['Puntuacion Personal','Promedio Critica']])
+plt.title('🎬 Comparación de Puntuaciones (Boxplot)')
+plt.ylabel('Puntuación')
+plt.show()
